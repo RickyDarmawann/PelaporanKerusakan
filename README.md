@@ -5,8 +5,8 @@ Program Studi S1 Sistem Informasi, Universitas Lampung.
 
 Aplikasi desktop berbasis **Java + JavaFX** untuk melaporkan kerusakan fasilitas di lingkungan kampus (lampu mati, kursi/meja rusak, toilet bocor, dan sebagainya). Project ini merupakan pengembangan dari program console sebelumnya yang diubah menjadi aplikasi GUI dengan arsitektur **MVC**.
 
-- **Nama:** Ricky Darmawan
-- **NPM:** 2517052015
+- **Nama: Ricky Darmawan** 
+- **NPM: 2517052015** 
 
 ## Teknologi
 
