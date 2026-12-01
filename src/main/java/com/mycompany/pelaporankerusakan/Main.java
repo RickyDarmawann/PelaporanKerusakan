@@ -1,5 +1,6 @@
 package com.mycompany.pelaporankerusakan;
 
+import com.mycompany.pelaporankerusakan.model.LaporanFasilitas;
 import java.util.Scanner;
 import java.util.ArrayList;
 
@@ -37,16 +38,20 @@ public class Main {
                         System.out.print("Deskripsi Kerusakan: ");
                         String kerusakan = input.nextLine();
                         
-                        LaporanFasilitas laporan =
-                                new LaporanFasilitas(
-                                        nomorLaporan, nama, lokasi,
-                                        fasilitas, kerusakan
-                                );
-                        
-                        daftarLaporan.add(laporan);
-                        nomorLaporan++;
-                        
-                        System.out.println("Laporan berhasil ditambahkan!");
+                        try {
+                            LaporanFasilitas laporan =
+                                    new LaporanFasilitas(
+                                            nomorLaporan, nama, lokasi,
+                                            fasilitas, kerusakan
+                                    );
+
+                            daftarLaporan.add(laporan);
+                            nomorLaporan++;
+
+                            System.out.println("Laporan berhasil ditambahkan!");
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Data tidak valid: " + e.getMessage());
+                        }
                         break;
                         
                     case "2":
