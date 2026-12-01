@@ -3,87 +3,117 @@
 Project Kuis 2 mata kuliah **Pemrograman Berorientasi Objek (PBO)**
 Program Studi S1 Sistem Informasi, Universitas Lampung.
 
-Aplikasi desktop berbasis **Java + JavaFX** untuk melaporkan kerusakan fasilitas di lingkungan kampus (lampu mati, kursi/meja rusak, dan sebagainya). Project ini merupakan pengembangan dari program console sebelumnya yang diubah menjadi aplikasi GUI.
+Aplikasi desktop berbasis **Java + JavaFX** untuk melaporkan kerusakan fasilitas di lingkungan kampus (lampu mati, kursi/meja rusak, toilet bocor, dan sebagainya). Project ini merupakan pengembangan dari program console sebelumnya yang diubah menjadi aplikasi GUI dengan arsitektur **MVC**.
 
-- **Nama: Ricky Darmawan** 
-- **NPM: 2517052015** 
+- **Nama:** Ricky Darmawan
+- **NPM:** 2517052015
 
 ## Teknologi
 
 | Komponen | Keterangan |
 |---|---|
-| Bahasa | Java |
+| Bahasa | Java 11 |
 | GUI | JavaFX |
 | Build tool | Maven |
 | IDE | Apache NetBeans |
+| Penyimpanan | File CSV (`data/laporan.csv`) |
 
 ## Fitur
 
 Aplikasi memiliki dua tab:
 
 **Tab Pelapor**
-- Formulir pelaporan: nama pelapor, lokasi, jenis fasilitas, deskripsi kerusakan.
-- Validasi kolom kosong dan validasi nama (hanya huruf dan spasi) dengan Alert.
-- ID laporan dibuat otomatis (1, 2, 3, ...).
-- Formulir dikosongkan setelah laporan berhasil dikirim.
+- Formulir pelaporan: nama pelapor, lokasi, kategori, jenis fasilitas, deskripsi kerusakan.
+- Validasi input (kolom kosong, format nama dengan regex, rentang panjang teks) dengan Alert.
+- ID laporan dibuat otomatis dan ditampilkan setelah laporan berhasil dikirim.
+- **Cek status laporan** berdasarkan ID atau nama pelapor. Pelapor hanya bisa melihat, tidak bisa mengubah status.
 
 **Tab Pengelola**
-- Menampilkan daftar semua laporan yang masuk.
-- Pengelola dapat mengubah status laporan: Menunggu, Diproses, Selesai.
-- Alert muncul jika laporan atau status belum dipilih.
+- Menampilkan semua laporan beserta ringkasan (total, prioritas tinggi, menunggu).
+- Mengubah status laporan: Menunggu, Diproses, Selesai (dengan dialog konfirmasi).
+
+**Penyimpanan data**
+- Data disimpan otomatis ke `data/laporan.csv` setiap ada laporan baru atau perubahan status.
+- Data dibaca kembali saat aplikasi dibuka, sehingga tidak hilang setelah restart.
+
+## Arsitektur (MVC)
+
+```text
+src/main/java/com/mycompany/pelaporankerusakan
+├── App.java                      # Application JavaFX, merakit Model-View-Controller
+├── Main.java                     # program console awal (dipertahankan)
+├── model
+│   ├── DapatDisimpanCsv.java     # interface (konstanta + kontrak keBarisCsv)
+│   ├── Laporan.java              # abstract class (superclass)
+│   ├── LaporanFasilitas.java     # subclass
+│   ├── LaporanKelistrikan.java   # subclass
+│   ├── LaporanKebersihan.java    # subclass
+│   ├── LaporanFactory.java       # pembuat objek sesuai kategori
+│   └── LaporanException.java     # exception khusus (aturan bisnis)
+├── repository
+│   └── LaporanRepository.java    # ArrayList + HashMap + baca/tulis CSV
+├── util
+│   └── CsvUtil.java              # bantu format CSV
+├── view
+│   ├── PelaporView.java          # tampilan tab Pelapor
+│   ├── PengelolaView.java        # tampilan tab Pengelola
+│   └── AlertUtil.java            # Alert INFORMATION/WARNING/ERROR/CONFIRMATION
+└── controller
+    └── LaporanController.java    # penghubung event View dengan Model
+```
 
 ## Penerapan Konsep PBO
 
-- **Class & Object:** `Laporan`, `LaporanFasilitas`; objek dibuat saat laporan dikirim.
-- **Inheritance:** `LaporanFasilitas extends Laporan`.
-- **Constructor:** subclass memanggil `super(...)` untuk meneruskan data ke superclass.
-- **Encapsulation:** atribut `private` diakses lewat getter dan setter.
-- **Event Handling:** `setOnAction` pada tombol Tambah Laporan dan Update Status.
+| Konsep | Penerapan |
+|---|---|
+| Class, object, constructor | `Laporan` dan subclass; constructor dengan dan tanpa ID |
+| Encapsulation | field `private`, getter/setter dengan validasi, `this` |
+| Static | `Laporan.counterId` untuk ID otomatis |
+| Abstract class | `Laporan` dengan `abstract getKategori()` dan `getTingkatPrioritas()` |
+| Inheritance | `LaporanFasilitas`, `LaporanKelistrikan`, `LaporanKebersihan` `extends Laporan` + `super(...)` |
+| Interface | `DapatDisimpanCsv` (konstanta `HEADER_CSV`, method `keBarisCsv()`) |
+| Overloading | constructor, `LaporanFactory.buat(...)`, `LaporanRepository.cari(int)` dan `cari(String)` |
+| Overriding | `@Override` pada `getKategori()`, `getTingkatPrioritas()`, `toString()`, `keBarisCsv()` |
+| Polymorphism | `ObservableList<Laporan>` berisi berbagai subclass, method yang jalan sesuai objek aslinya |
+| Collection | `ArrayList` (daftar) dan `HashMap` (cari berdasarkan ID) |
+| Exception | `throw`/`throws` di Model, `try-catch-finally` di Controller |
+| Event handling | `setOnAction(e -> ...)` |
 
-## Struktur Project
+## Format File CSV
 
 ```text
-PelaporanKerusakan
-├── src/main/java
-│   ├── module-info.java
-│   └── com/mycompany/pelaporankerusakan
-│       ├── App.java              # aplikasi JavaFX (GUI)
-│       ├── Main.java             # program console awal
-│       ├── Laporan.java          # superclass
-│       └── LaporanFasilitas.java # subclass
-├── pom.xml
-└── nbactions.xml
+kategori,id,nama,lokasi,fasilitas,deskripsi,status
+"Kelistrikan","1","Ricky Darmawan","Gedung FMIPA","Lampu","Lampu di lorong tidak menyala","Menunggu"
 ```
 
 ## Cara Menjalankan
 
 1. Clone repository ini, lalu buka di Apache NetBeans.
-2. Pastikan JDK dan Maven sudah terpasang.
-3. Jalankan dengan goal Maven:
+2. Pastikan JDK 11 atau lebih baru dan Maven sudah terpasang.
+3. Jalankan:
 
 ```bash
 mvn javafx:run
 ```
 
 Main class aplikasi: `com.mycompany.pelaporankerusakan.App`.
+File data dibuat otomatis di folder `data/` pada saat laporan pertama disimpan.
 
 ## Progress
 
 - [x] Program console dasar (class, inheritance, constructor, getter/setter)
-- [x] Konversi ke GUI JavaFX (`App.java`)
-- [x] Layout GridPane dan VBox
-- [x] Event handling `setOnAction`
-- [x] Validasi input dengan Alert
-- [x] ID laporan otomatis
-- [x] Penyimpanan sementara (ArrayList) dan tampilan ListView
-- [x] Konfigurasi Maven dan NetBeans (`javafx:run`)
-- [x] Upload ke GitHub
+- [x] Konversi ke GUI JavaFX
 - [x] Pemisahan UI menjadi tab Pelapor dan tab Pengelola
 - [x] Pengelola dapat mengubah status laporan
-- [ ] Screenshot dan pengumpulan Google Form
+- [x] Refactor ke arsitektur MVC (model, view, controller, repository)
+- [x] Abstract class, interface, overloading, overriding, polymorphism
+- [x] Exception handling (`throw`, `throws`, `try-catch-finally`)
+- [x] Penyimpanan permanen ke file CSV
+- [x] Pelapor dapat melihat status laporan (tanpa bisa mengubah)
+- [ ] Pengujian akhir, screenshot, dan pengumpulan Google Form
 
 ## Batasan Saat Ini
 
-- Data hanya disimpan sementara di memori, sehingga hilang saat aplikasi ditutup.
-- Belum ada database, penyimpanan file, login, serta fitur edit/hapus laporan.
-- Belum ada try-catch; validasi input memakai if-else dan Alert.
+- Belum ada login: tab Pengelola bisa dibuka siapa saja.
+- Belum ada fitur edit isi dan hapus laporan.
+- Belum memakai database (data disimpan di file CSV).
